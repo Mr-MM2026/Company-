@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion Quick Approve</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #e9eef6;
+      color: #1f1f1f;
+      line-height: 1.5;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid #dadce0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #202124;
+    }
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      background: #fbbc04;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Переключатель языка */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f3f4;
+      border: 1px solid #dadce0;
+      border-radius: 20px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #5f6368;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #1a73e8;
+      box-shadow: 0 1px 2px rgba(60, 64, 67, 0.15);
+    }
+
+    /* Лента страниц */
+    .page {
+      max-width: 960px;
+      margin: 28px auto 56px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sheet {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(60, 64, 67, 0.1), 0 1px 2px rgba(60, 64, 67, 0.08);
+      padding: 44px 52px;
+    }
+
+    .kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #1a73e8;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: #202124;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #202124;
+      margin-bottom: 18px;
+    }
+    .subtitle {
+      font-size: 18px;
+      color: #5f6368;
+      line-height: 1.5;
+      margin-top: 12px;
+      max-width: 760px;
+    }
+
+    .badges {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1967d2;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 14px;
+    }
+    .badge.green { background: #e6f4ea; color: #137333; }
+    .badge.amber { background: #fef7e0; color: #b06000; }
+
+    /* Форма заглушки / ранний доступ */
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .email-input {
+      flex: 1;
+      min-width: 240px;
+      max-width: 340px;
+      padding: 12px 16px;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      font-size: 15px;
+      color: #202124;
+      outline: none;
+    }
+    .email-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
+    }
+    .primary-btn {
+      background: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .primary-btn:hover { background: #1557b0; }
+    .cta-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #5f6368;
+    }
+    .cta-success {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #e6f4ea;
+      color: #137333;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 760px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .sheet { padding: 28px 24px; }
+      h1 { font-size: 30px; }
+    }
+
+    .card {
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14.5px;
+      color: #3c4043;
+      line-height: 1.55;
+    }
+
+    .callout {
+      margin-top: 18px;
+      padding: 14px 18px;
+      background: #e8f0fe;
+      border-left: 4px solid #1a73e8;
+      border-radius: 4px;
+      font-size: 14.5px;
+      color: #174ea6;
+      line-height: 1.5;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 13px;
+      color: #5f6368;
+      padding: 8px 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">N</span>
+      <span>Notion Quick Approve</span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- Hero / Заглушка -->
+    <section class="sheet">
+      <div class="kicker" data-i18n="hero_kicker">Скоро запуск · Chrome Extension для Notion</div>
+      <h1 data-i18n="hero_title">Согласование документов прямо из Notion</h1>
+      <p class="subtitle" data-i18n="hero_sub">
+        Легкое расширение для браузера: вы закидываете документ в окно внутри Notion, отправляете клиенту одну ссылку и автоматически получаете его решение и комментарии обратно на свою страницу.
+      </p>
+      <div class="badges">
+        <span class="badge" data-i18n="badge_1">Клиенту не нужен Notion</span>
+        <span class="badge green" data-i18n="badge_2">Локально и без наших серверов</span>
+        <span class="badge amber" data-i18n="badge_3">Запуск скоро</span>
+      </div>
+
+      <form class="cta-row" onsubmit="handleWaitlist(event)">
+        <input class="email-input" id="emailInput" type="email" required placeholder="Ваш email для раннего доступа" />
+        <button class="primary-btn" type="submit" data-i18n="cta_btn">Узнать о запуске</button>
+      </form>
+      <div class="cta-note" data-i18n="cta_note">Подпишемся один раз, когда расширение будет готово. Без спама.</div>
+      <div class="cta-success" id="ctaSuccess" data-i18n="cta_success">Готово! Мы сохранили ваш запрос.</div>
+    </section>
+
+    <!-- Как это работает -->
+    <section class="sheet">
+      <div class="kicker" data-i18n="how_kicker">Как это работает</div>
+      <h2 data-i18n="how_title">Весь процесс в 3 простых шага</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">1</div>
+          <h3 data-i18n="step1_title">Закиньте документ</h3>
+          <p data-i18n="step1_desc">Нажмите «Согласовать» прямо внутри Notion, скиньте документ в открывшееся окно и сразу скопируйте готовую ссылку для клиента.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">2</div>
+          <h3 data-i18n="step2_title">Клиент смотрит онлайн</h3>
+          <p data-i18n="step2_desc">Документ открывается по аккуратному шаблону с любого устройства. Есть кнопки «Согласиться», «Не согласиться» и поле для правок.</p>
+        </div>
+        <div class="card">
+          <div class="card-num">3</div>
+          <h3 data-i18n="step3_title">Ответ сразу в Notion</h3>
+          <p data-i18n="step3_desc">После нажатия «Отправить» решение клиента, дата и комментарий автоматически появляются на выбранной вами странице в Notion.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section class="sheet">
+      <div class="kicker" data-i18n="why_kicker">Почему это удобно</div>
+      <h2 data-i18n="why_title">Создано для фрилансеров и команд</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="feat1_title">Без регистрации для клиента</h3>
+          <p data-i18n="feat1_desc">Вашим заказчикам не нужно создавать аккаунт в Notion или разбираться в интерфейсе — просто открыть ссылку и нажать кнопку.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="feat2_title">Настройка за 1 минуту</h3>
+          <p data-i18n="feat2_desc">При первом запуске вы один раз подключаете свой аккаунт Notion и выбираете страницу, куда будут приходить ответы.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="feat3_title">Приватность и контроль</h3>
+          <p data-i18n="feat3_desc">Расширение работает локально в вашем браузере — ваши документы и токены не хранятся на сторонних серверах.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="feat4_title">Прямая связь с командой</h3>
+          <p data-i18n="feat4_desc">Внутри расширения и на странице клиента есть кнопка фидбека — все идеи и вопросы сразу прилетают нам на почту.</p>
+        </div>
+      </div>
+      <div class="callout" data-i18n="footer_callout">
+        Хотите протестировать первыми? Оставьте почту выше — мы отправим ранний доступ и простую инструкцию по установке.
+      </div>
+    </section>
+
+    <div class="footer" data-i18n="footer_copy">
+      Notion Quick Approve · Страница раннего доступа
+    </div>
+
+  </main>
+
+  <script>
+    const dict = {
+      ru: {
+        hero_kicker: "Скоро запуск · Chrome Extension для Notion",
+        hero_title: "Согласование документов прямо из Notion",
+        hero_sub: "Легкое расширение для браузера: вы закидываете документ в окно внутри Notion, отправляете клиенту одну ссылку и автоматически получаете его решение и комментарии обратно на свою страницу.",
+        badge_1: "Клиенту не нужен Notion",
+        badge_2: "Локально и без наших серверов",
+        badge_3: "Запуск скоро",
+        email_ph: "Ваш email для раннего доступа",
+        cta_btn: "Узнать о запуске",
+        cta_note: "Напишем один раз, когда расширение будет готово. Без спама.",
+        cta_success: "Готово! Мы сохранили ваш запрос.",
+        how_kicker: "Как это работает",
+        how_title: "Весь процесс в 3 простых шага",
+        step1_title: "Закиньте документ",
+        step1_desc: "Нажмите «Согласовать» прямо внутри Notion, скиньте документ в открывшееся окно и сразу скопируйте готовую ссылку для клиента.",
+        step2_title: "Клиент смотрит онлайн",
+        step2_desc: "Документ открывается по аккуратному шаблону с любого устройства. Есть кнопки «Согласиться», «Не согласиться» и поле для правок.",
+        step3_title: "Ответ сразу в Notion",
+        step3_desc: "После нажатия «Отправить» решение клиента, дата и комментарий автоматически появляются на выбранной вами странице в Notion.",
+        why_kicker: "Почему это удобно",
+        why_title: "Создано для фрилансеров и команд",
+        feat1_title: "Без регистрации для клиента",
+        feat1_desc: "Вашим заказчикам не нужно создавать аккаунт в Notion или разбираться в интерфейсе — просто открыть ссылку и нажать кнопку.",
+        feat2_title: "Настройка за 1 минуту",
+        feat2_desc: "При первом запуске вы один раз подключаете свой аккаунт Notion и выбираете страницу, куда будут приходить ответы.",
+        feat3_title: "Приватность и контроль",
+        feat3_desc: "Расширение работает локально в вашем браузере — ваши документы и токены не хранятся на сторонних серверах.",
+        feat4_title: "Прямая связь с командой",
+        feat4_desc: "Внутри расширения и на странице клиента есть кнопка фидбека — все идеи и вопросы сразу прилетают нам на почту.",
+        footer_callout: "Хотите протестировать первыми? Оставьте почту выше — мы отправим ранний доступ и простую инструкцию по установке.",
+        footer_copy: "Notion Quick Approve · Страница раннего доступа"
+      },
+      en: {
+        hero_kicker: "Coming Soon · Chrome Extension for Notion",
+        hero_title: "Approve documents right from Notion",
+        hero_sub: "A lightweight browser extension: drop your document into a window inside Notion, share a single link with your client, and automatically get their decision and comments back on your Notion page.",
+        badge_1: "No Notion account needed for clients",
+        badge_2: "Local-first & serverless",
+        badge_3: "Launching soon",
+        email_ph: "Your email for early access",
+        cta_btn: "Notify me at launch",
+        cta_note: "We will email you once when the extension is ready. No spam.",
+        cta_success: "Done! We have saved your request.",
+        how_kicker: "How it works",
+        how_title: "The entire flow in 3 simple steps",
+        step1_title: "Drop your document",
+        step1_desc: "Click «Approve» right inside Notion, drop your document into the popup window, and instantly copy a ready-to-share link for your client.",
+        step2_title: "Client reviews online",
+        step2_desc: "The document opens in a clean template on any device, with «Approve», «Request changes» buttons and a comment field.",
+        step3_title: "Reply goes straight to Notion",
+        step3_desc: "Once submitted, the client's decision, date, and comment automatically appear on the Notion page you selected.",
+        why_kicker: "Why you'll love it",
+        why_title: "Built for freelancers and small teams",
+        feat1_title: "Zero friction for clients",
+        feat1_desc: "Your clients don't need to sign up for Notion or learn a new interface — they just open the link and click a button.",
+        feat2_title: "1-minute setup",
+        feat2_desc: "On first launch, simply connect your Notion account and pick the page where you want replies to arrive.",
+        feat3_title: "Privacy & full control",
+        feat3_desc: "The extension runs locally in your browser — your documents and access tokens are never stored on third-party servers.",
+        feat4_title: "Direct team feedback",
+        feat4_desc: "Both the extension and the client page include a small feedback button that sends suggestions directly to our email.",
+        footer_callout: "Want to be an early tester? Leave your email above and we'll send early access with a quick setup guide.",
+        footer_copy: "Notion Quick Approve · Early Access Page"
+      }
+    };
+
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      const t = dict[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('emailInput').placeholder = t.email_ph;
+    }
+
+    function handleWaitlist(e) {
+      e.preventDefault();
+      const input = document.getElementById('emailInput');
+      if (!input.value.trim()) return;
+      document.getElementById('ctaSuccess').style.display = 'block';
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
